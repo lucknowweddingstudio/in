@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucknow Wedding Studio | Official Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --accent: #f43f5e;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #000; /* Deep Black background to make logo pop */
+            color: white;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Animated Liquid Mesh Background */
+        .liquid-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            filter: blur(100px);
+            opacity: 0.5;
+        }
+        .blob {
+            position: absolute;
+            width: 600px; height: 600px;
+            background: linear-gradient(45deg, #f43f5e, #8b5cf6);
+            border-radius: 50%;
+            animation: move 20s infinite alternate;
+        }
+        .blob2 {
+            top: 40%; right: -10%;
+            background: linear-gradient(45deg, #d946ef, #fb923c);
+            animation: move 25s infinite alternate-reverse;
+        }
+
+        @keyframes move {
+            from { transform: translate(-20%, -20%) rotate(0deg); }
+            to { transform: translate(30%, 30%) rotate(360deg); }
+        }
+
+        /* iOS Liquid Glass Effect */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .glossy-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .glossy-btn::before {
+            content: '';
+            position: absolute;
+            top: -100%; left: -100%; width: 300%; height: 300%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            transition: 0.5s;
+        }
+        .glossy-btn:hover {
+            transform: scale(1.02);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(244, 63, 94, 0.2);
+        }
+
+        .logo-container {
+            max-width: 300px;
+            margin: 0 auto;
+            filter: drop-shadow(0 0 15px rgba(255,255,255,0.2));
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .qr-frame {
+            background: white;
+            padding: 12px;
+            border-radius: 28px;
+            position: relative;
+        }
+        .qr-frame::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            background: linear-gradient(45deg, #f43f5e, #fb923c);
+            z-index: -1;
+            border-radius: 32px;
+            opacity: 0.5;
+            filter: blur(8px);
+        }
+
+        /* Print Settings */
+        @media print {
+            body { background: white !important; color: black; }
+            .liquid-bg, .glossy-btn::before { display: none; }
+            .glass-card { background: white; border: 1px solid #ddd; box-shadow: none; color: black; }
+            .text-white { color: black !important; }
+            .logo-container { filter: none; }
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <!-- Background Layers -->
+    <div class="liquid-bg">
+        <div class="blob"></div>
+        <div class="blob blob2"></div>
+    </div>
+
+    <div class="max-w-5xl mx-auto">
+        
+        <!-- Header: Official Logo Only -->
+        <header class="text-center mb-16">
+            <div class="logo-container">
+                <!-- Replace 'LWS black.jpg' with your actual image path when hosting -->
+                <img src="LWS black.jpg" alt="Lucknow Wedding Studio Logo" class="w-full h-auto" onerror="this.style.display='none'; document.getElementById('text-logo').style.display='block';">
+                <div id="text-logo" style="display:none;" class="text-3xl font-bold tracking-widest text-white">
+                    LUCKNOW WEDDING STUDIO
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Portfolio & Links -->
+            <div class="lg:col-span-7 space-y-8">
+                
+                <div class="glass-card p-8">
+                    <h2 class="text-xl font-bold mb-8 flex items-center gap-3">
+                        <i data-lucide="layers" class="text-rose-400"></i> Studio Access
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        
+                        <a href="https://lucknowweddingstudio.com/" target="_blank" class="glossy-btn p-6 rounded-3xl flex flex-col gap-3">
+                            <div class="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center text-blue-400">
+                                <i data-lucide="globe"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold">Official Website</p>
+                                <p class="text-[10px] text-slate-400 tracking-wider">LUCKNOWWEDDINGSTUDIO.COM</p>
+                            </div>
+                        </a>
+
+                        <a href="https://www.youtube.com/@LucknowWeddingStudio" target="_blank" class="glossy-btn p-6 rounded-3xl flex flex-col gap-3">
+                            <div class="w-12 h-12 bg-red-500/20 rounded-2xl flex items-center justify-center text-red-500">
+                                <i data-lucide="youtube"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold">YouTube Channel</p>
+                                <p class="text-[10px] text-slate-400 tracking-wider">CINEMATIC FILMS & TEASERS</p>
+                            </div>
+                        </a>
+
+                        <a href="https://www.instagram.com/lucknow_wedding_studio" target="_blank" class="glossy-btn p-6 rounded-3xl flex flex-col gap-3">
+                            <div class="w-12 h-12 bg-pink-500/20 rounded-2xl flex items-center justify-center text-pink-400">
+                                <i data-lucide="instagram"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold">Instagram</p>
+                                <p class="text-[10px] text-slate-400 tracking-wider">@LUCKNOW_WEDDING_STUDIO</p>
+                            </div>
+                        </a>
+
+                        <a href="https://maps.app.goo.gl/YQM1WwdLNkyViyLo8" target="_blank" class="glossy-btn p-6 rounded-3xl flex flex-col gap-3">
+                            <div class="w-12 h-12 bg-emerald-500/20 rounded-2xl flex items-center justify-center text-emerald-400">
+                                <i data-lucide="map-pin"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold">Studio Location</p>
+                                <p class="text-[10px] text-slate-400 tracking-wider">VISIT OUR OFFICE</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Samples -->
+                <div class="glass-card p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold flex items-center gap-3">
+                            <i data-lucide="camera" class="text-orange-400"></i> Work Samples
+                        </h2>
+                    </div>
+                    <div onclick="window.open('https://drive.google.com/drive/folders/1nBNwYoBrp1V7v7YPnWb7--76hTSt5zo8')" class="group p-6 bg-white/5 border border-white/10 rounded-3xl flex items-center justify-between cursor-pointer hover:bg-white/10 transition-all">
+                        <div class="flex items-center gap-5">
+                            <div class="w-14 h-14 bg-gradient-to-br from-amber-500/20 to-orange-500/20 rounded-2xl flex items-center justify-center">
+                                <i data-lucide="folder-open" class="text-amber-400 w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-lg">Wedding Albums Portfolio</p>
+                                <p class="text-sm text-slate-500">Google Drive High-Res Samples</p>
+                            </div>
+                        </div>
+                        <i data-lucide="arrow-up-right" class="w-6 h-6 text-slate-600 group-hover:text-white group-hover:translate-x-1 group-hover:-translate-y-1 transition-all"></i>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right: Premium Payment Card -->
+            <div class="lg:col-span-5">
+                <div class="glass-card p-8 sticky top-8">
+                    <div class="flex items-center justify-between mb-10">
+                        <h2 class="text-xl font-bold flex items-center gap-3">
+                            <i data-lucide="wallet" class="text-emerald-400"></i> Billing Center
+                        </h2>
+                        <span class="status-badge px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase rounded-full">Secure</span>
+                    </div>
+
+                    <!-- Payment QR -->
+                    <div class="flex flex-col items-center mb-10">
+                        <div class="qr-frame">
+                            <!-- Replace with 'Screenshot 2026-03-10 at 12.00.35 PM.jpg' local path -->
+                            <img src="Screenshot 2026-03-10 at 12.00.35 PM.jpg" alt="Payment QR" class="w-48 h-48 rounded-xl" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=lucknowweddingphotographers@okaxis&pn=LUCKNOW%20WEDDING%20STUDIO&cu=INR';">
+                        </div>
+                        <p class="mt-6 text-[10px] text-slate-500 uppercase tracking-[0.2em] font-black">Scan to Pay securely</p>
+                    </div>
+
+                    <!-- Bank Grid -->
+                    <div class="space-y-4">
+                        <div class="p-6 bg-slate-950/80 border border-white/5 rounded-3xl">
+                            <div class="flex items-center justify-between mb-6">
+                                <p class="text-[10px] text-rose-500 uppercase font-black tracking-widest">Kotak Mahindra Bank</p>
+                                <i data-lucide="landmark" class="w-4 h-4 text-slate-700"></i>
+                            </div>
+                            
+                            <div class="space-y-5">
+                                <div>
+                                    <p class="text-[9px] text-slate-500 uppercase font-bold mb-1">Account Holder</p>
+                                    <p class="text-sm font-bold tracking-tight">LUCKNOW WEDDING STUDIO</p>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="cursor-pointer" onclick="copyText('8447232220')">
+                                        <p class="text-[9px] text-slate-500 uppercase font-bold mb-1 flex items-center gap-1">A/C Number <i data-lucide="copy" class="w-2 h-2"></i></p>
+                                        <p class="text-sm font-mono font-bold tracking-widest text-white/90">8447232220</p>
+                                    </div>
+                                    <div class="cursor-pointer" onclick="copyText('KKBK0005196')">
+                                        <p class="text-[9px] text-slate-500 uppercase font-bold mb-1 flex items-center gap-1">IFSC Code <i data-lucide="copy" class="w-2 h-2"></i></p>
+                                        <p class="text-sm font-mono font-bold tracking-widest text-white/90">KKBK0005196</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-between hover:bg-white/10 transition-all cursor-pointer" onclick="copyText('lucknowweddingphotographers@okaxis')">
+                            <div>
+                                <p class="text-[9px] text-slate-500 uppercase font-bold">UPI ID</p>
+                                <p class="text-xs font-mono font-semibold">lucknowweddingphotographers@okaxis</p>
+                            </div>
+                            <div class="p-2 bg-white/5 rounded-lg"><i data-lucide="copy" class="w-4 h-4 text-slate-500"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Professional Footer -->
+        <footer class="mt-20 text-center pb-12 opacity-50">
+            <div class="w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent mb-8"></div>
+            <p class="text-xs tracking-widest uppercase font-light">
+                Premium Cinematic Experience &copy; 2026
+            </p>
+        </footer>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function copyText(text) {
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-10 left-1/2 -translate-x-1/2 bg-white text-black px-8 py-3 rounded-full shadow-2xl text-xs font-bold z-50 transition-all border border-slate-200';
+            toast.innerHTML = 'COPIED TO CLIPBOARD';
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 500);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
