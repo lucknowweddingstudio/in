@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LWS | Premium Studio Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        
+        /* Theme Variables - Advanced Settings */
+        :root {
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --bg-main: #020617;
+            --text-main: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --card-bg: rgba(255, 255, 255, 0.02);
+            --input-bg: rgba(0, 0, 0, 0.3);
+            --accent: #6366f1;
+            --blob-opacity: 0.25;
+            --shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        .light-mode {
+            --glass: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(99, 102, 241, 0.2);
+            --bg-main: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --input-bg: rgba(255, 255, 255, 0.9);
+            --blob-opacity: 0.15;
+            --shadow: 0 10px 30px 0 rgba(99, 102, 241, 0.1);
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: var(--bg-main); 
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+        
+        /* Premium Liquid Background */
+        .liquid-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop'); 
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+        }
+
+        .liquid-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(99, 102, 241, var(--blob-opacity)), transparent),
+                        radial-gradient(circle at 70% 70%, rgba(168, 85, 247, var(--blob-opacity)), transparent);
+            background-color: var(--bg-main);
+            opacity: 0.92;
+            transition: background-color 0.5s ease;
+        }
+
+        /* Glass Components */
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(35px);
+            -webkit-backdrop-filter: blur(35px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+        }
+
+        .ios-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            box-shadow: 0 4px 15px 0 rgba(0, 0, 0, 0.05);
+        }
+
+        .ios-card:hover {
+            background: var(--glass);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-ios {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            color: white !important;
+        }
+
+        .input-ios {
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 0.8rem;
+            color: var(--text-main);
+            transition: 0.3s;
+        }
+
+        .input-ios:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .detail-expanded { max-height: 4000px; opacity: 1; margin-top: 1.5rem; transition: all 0.5s ease-in-out; }
+        .detail-collapsed { max-height: 0; opacity: 0; overflow: hidden; margin-top: 0; transition: all 0.4s ease-in-out; }
+
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
+
+        #auth-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .animate-pop { animation: pop 0.3s ease-out; }
+        @keyframes pop {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .financial-label { color: var(--text-muted); font-weight: 700; }
+        
+        /* Event Type Multi-colors */
+        .event-card-vibrant {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+            border-left: 4px solid var(--accent);
+        }
+    </style>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDFpvjS-Iq6A8s5QtNDDvfCcI235cEdEN0",
+            authDomain: "studiohub-management-finance.firebaseapp.com",
+            projectId: "studiohub-management-finance",
+            storageBucket: "studiohub-management-finance.firebasestorage.app",
+            messagingSenderId: "614221287416",
+            appId: "1:614221287416:web:3f85c7e284875ef21ad00d",
+            measurementId: "G-8H3KNFFXWL"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const appId = "lucknow-wedding-studio";
+        const SECRET_CODE = "lws0006148";
+
+        let state = {
+            clients: [],
+            photographers: [],
+            eventMeta: [],
+            user: null,
+            expandedProjectId: null,
+            editingStaffId: null
+        };
+
+        // --- THEME ---
+        window.toggleTheme = () => {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            document.getElementById('theme-icon').setAttribute('data-lucide', isLight ? 'moon' : 'sun');
+            lucide.createIcons();
+        };
+
+        // --- AUTH ---
+        window.handleLogin = async (e) => {
+            e.preventDefault();
+            try {
+                await signInWithEmailAndPassword(auth, e.target.email.value, e.target.password.value);
+            } catch (err) { alert("Login Failed: " + err.message); }
+        };
+
+        window.handleRegister = async (e) => {
+            e.preventDefault();
+            if (e.target.secret_code.value.trim() !== SECRET_CODE) {
+                alert("Invalid Secret Code!");
+                return;
+            }
+            try {
+                await createUserWithEmailAndPassword(auth, e.target.email.value, e.target.password.value);
+                alert("Account Created! Please login.");
+                showAuthView('login');
+            } catch (err) { alert("Registration Failed: " + err.message); }
+        };
+
+        window.handleLogout = () => signOut(auth);
+        window.showAuthView = (view) => {
+            document.getElementById('login-form').classList.toggle('hidden', view !== 'login');
+            document.getElementById('register-form').classList.toggle('hidden', view !== 'register');
+        };
+
+        // --- STATE & LISTENERS ---
+        onAuthStateChanged(auth, (user) => {
+            state.user = user;
+            if (user) {
+                document.getElementById('auth-overlay').style.display = 'none';
+                document.getElementById('app-content').classList.remove('hidden');
+                startListeners();
+            } else {
+                document.getElementById('auth-overlay').style.display = 'flex';
+                document.getElementById('app-content').classList.add('hidden');
+            }
+        });
+
+        function startListeners() {
+            if (!state.user) return;
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'clients'), (snapshot) => {
+                state.clients = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderEverything();
+            });
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'photographers'), (snapshot) => {
+                state.photographers = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderStaffList();
+            });
+            onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'event_meta'), (snapshot) => {
+                state.eventMeta = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderMetaList();
+            });
+        }
+
+        function renderEverything() {
+            renderDashboard();
+            renderClientGrid();
+            renderProjectList();
+            renderFinanceTable();
+            lucide.createIcons();
+        }
+
+        // --- LOGIC ---
+        function getClientFinancials(c) {
+            const rev = Number(c.finalAmount || 0);
+            const advance = Number(c.advance || 0);
+            const installments = (c.installments || []).reduce((a, b) => a + Number(b), 0);
+            const totalPaid = advance + installments;
+            const staffCosts = (c.events || []).reduce((acc, ev) => acc + (ev.team || []).reduce((t, m) => t + Number(m.fee || 0), 0), 0);
+            const otherCosts = Number(c.albumCost || 0) + Number(c.editingCost || 0) + Number(c.otherCost || 0);
+            const totalExp = staffCosts + otherCosts;
+            return { rev, paid: totalPaid, rem: rev - totalPaid, exp: totalExp, profit: rev - totalExp };
+        }
+
+        function renderDashboard() {
+            let totalRev = 0, totalExp = 0;
+            state.clients.forEach(c => {
+                const fin = getClientFinancials(c);
+                totalRev += fin.rev;
+                totalExp += fin.exp;
+            });
+            document.getElementById('dashRev').innerText = `₹${totalRev.toLocaleString()}`;
+            document.getElementById('dashExp').innerText = `₹${totalExp.toLocaleString()}`;
+            document.getElementById('dashProfit').innerText = `₹${(totalRev - totalExp).toLocaleString()}`;
+            document.getElementById('dashMargin').innerText = totalRev > 0 ? `${((totalRev - totalExp) / totalRev * 100).toFixed(1)}%` : '0%';
+        }
+
+        function renderClientGrid() {
+            const container = document.getElementById('clientGrid');
+            container.innerHTML = state.clients.length === 0 ? 
+                `<p class="col-span-full text-center py-10 opacity-50 italic">No records.</p>` :
+                state.clients.slice(0, 6).map(c => {
+                    const fin = getClientFinancials(c);
+                    return `<div class="ios-card p-6 animate-pop"><div class="flex justify-between items-start mb-6"><div class="overflow-hidden"><h4 class="text-xl font-bold truncate">${c.name}</h4><p class="text-indigo-500 text-[10px] font-bold uppercase tracking-widest mt-1">${c.contact || 'No Contact'}</p></div><button onclick="editClient('${c.id}')" class="p-2 bg-indigo-500/10 rounded-xl hover:bg-indigo-500/20 transition"><i data-lucide="edit-3" size="14"></i></button></div><div class="space-y-3"><div class="flex justify-between text-xs"><span class="opacity-50 font-bold uppercase">Billing</span><span class="font-black">₹${fin.rev.toLocaleString()}</span></div><div class="flex justify-between text-xs"><span class="opacity-50 font-bold uppercase">Profit</span><span class="font-black ${fin.profit >= 0 ? 'text-green-600' : 'text-red-600'}">₹${fin.profit.toLocaleString()}</span></div></div></div>`;
+                }).join('');
+            lucide.createIcons();
+        }
+
+        window.toggleProjectDetail = (id) => {
+            state.expandedProjectId = (state.expandedProjectId === id) ? null : id;
+            renderProjectList();
+        };
+
+        function renderProjectList() {
+            const container = document.getElementById('projectDetailedList');
+            if(!container) return;
+            container.innerHTML = state.clients.map(c => {
+                const fin = getClientFinancials(c);
+                const isExpanded = state.expandedProjectId === c.id;
+                
+                // Outer Tab Header Details (Next Event Info)
+                const firstEvent = (c.events && c.events.length > 0) ? c.events[0] : null;
+                const eventSummary = firstEvent ? 
+                    `<div class="flex flex-wrap gap-2 mt-2">
+                        <span class="text-[10px] font-black bg-indigo-600/20 text-indigo-500 px-2 py-0.5 rounded-lg border border-indigo-500/20 uppercase tracking-tighter">${firstEvent.type}</span>
+                        <span class="text-[10px] font-black bg-slate-900 text-white px-2 py-0.5 rounded-lg uppercase tracking-tighter">${firstEvent.date || 'TBD'}</span>
+                        <span class="text-[10px] font-black bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded-lg uppercase tracking-tighter"><i data-lucide="map-pin" size="10" class="inline mb-0.5 mr-0.5"></i>${firstEvent.location || 'Lucknow'}</span>
+                    </div>` : 
+                    `<p class="text-[10px] font-bold opacity-30 uppercase tracking-widest mt-1">No events scheduled</p>`;
+                
+                return `
+                    <div class="ios-card mb-4 overflow-hidden animate-pop shadow-md">
+                        <div onclick="toggleProjectDetail('${c.id}')" class="p-6 cursor-pointer flex flex-wrap justify-between items-center gap-4 hover:bg-indigo-500/5 transition-all">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 border border-indigo-500/20">
+                                    <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xl font-black">${c.name}</h4>
+                                    ${eventSummary}
+                                </div>
+                            </div>
+                            <div class="flex gap-6 text-right ml-auto">
+                                <div class="hidden sm:block">
+                                    <p class="text-[9px] font-black uppercase opacity-40 mb-1">Due Payment</p>
+                                    <span class="font-black text-orange-500">₹${fin.rem.toLocaleString()}</span>
+                                </div>
+                                <div>
+                                    <p class="text-[9px] font-black uppercase text-indigo-500 mb-1">Total Billing</p>
+                                    <p class="text-lg font-black">₹${fin.rev.toLocaleString()}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="${isExpanded ? 'detail-expanded' : 'detail-collapsed'} transition-all px-6 pb-6">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-6 border-t border-indigo-500/10">
+                                <!-- UPDATED FINANCIAL SUMMARY HIERARCHY -->
+                                <div class="space-y-4">
+                                    <h5 class="text-[11px] font-black text-indigo-500 uppercase tracking-[0.2em] mb-4">Financial Breakdown</h5>
+                                    <div class="flex flex-col gap-4">
+                                        <!-- Revenue -->
+                                        <div class="p-5 rounded-2xl bg-indigo-600 shadow-xl border border-white/10">
+                                            <p class="text-[10px] text-white/70 font-black uppercase mb-1 tracking-widest">Total Project Revenue</p>
+                                            <p class="text-3xl font-black text-white">₹${fin.rev.toLocaleString()}</p>
+                                        </div>
+                                        
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <!-- Paid Amount (Requested: White) -->
+                                            <div class="p-4 rounded-2xl bg-slate-100 dark:bg-white/5 border border-white/10 text-center shadow-sm">
+                                                <p class="text-[9px] financial-label uppercase mb-1 opacity-50">Paid Amount</p>
+                                                <p class="text-xl font-black text-slate-900 dark:text-white">₹${fin.paid.toLocaleString()}</p>
+                                            </div>
+                                            <!-- Net Profit (Requested: Green) -->
+                                            <div class="p-4 rounded-2xl bg-green-500/10 border border-green-500/20 text-center">
+                                                <p class="text-[9px] text-green-600 font-bold uppercase mb-1">Total Profit</p>
+                                                <p class="text-xl font-black text-green-600">₹${fin.profit.toLocaleString()}</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <!-- Expense (Requested: Orange) -->
+                                            <div class="p-4 rounded-2xl bg-orange-500/10 border border-orange-500/20 text-center">
+                                                <p class="text-[9px] text-orange-600 font-bold uppercase mb-1">Total Expense</p>
+                                                <p class="text-xl font-black text-orange-500">₹${fin.exp.toLocaleString()}</p>
+                                            </div>
+                                            <!-- Due (Requested: Grey) -->
+                                            <div class="p-4 rounded-2xl bg-slate-200 dark:bg-slate-500/10 border border-slate-500/20 text-center">
+                                                <p class="text-[9px] text-slate-600 font-bold uppercase mb-1">Remaining Due</p>
+                                                <p class="text-xl font-black text-slate-500">₹${fin.rem.toLocaleString()}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Events Detail List (Multi-color cards) -->
+                                <div class="space-y-6">
+                                    <h5 class="text-[11px] font-black text-indigo-500 uppercase tracking-[0.2em] mb-4">Detailed Events & Team</h5>
+                                    <div class="space-y-4">
+                                        ${(c.events || []).map((ev, index) => {
+                                            // Assign different border/glow colors based on index
+                                            const colors = ['border-indigo-500', 'border-purple-500', 'border-pink-500', 'border-blue-500'];
+                                            const colorClass = colors[index % colors.length];
+                                            
+                                            return `
+                                            <div class="p-5 rounded-[2rem] bg-white dark:bg-black/20 border-l-4 ${colorClass} shadow-md">
+                                                <div class="flex justify-between items-start mb-4">
+                                                    <div>
+                                                        <span class="text-lg font-black block leading-none mb-2 text-slate-800 dark:text-white">${ev.type}</span>
+                                                        <span class="text-[10px] font-bold text-indigo-500 uppercase tracking-widest"><i data-lucide="map-pin" size="10" class="inline mb-0.5 mr-1"></i>${ev.location || 'Lucknow'}</span>
+                                                    </div>
+                                                    <!-- Highlighted Date Badge -->
+                                                    <div class="bg-slate-900 rounded-2xl px-4 py-2 shadow-xl border border-slate-700">
+                                                        <span class="text-xs font-black text-white tracking-widest">${ev.date || 'TBD'}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-slate-100 dark:border-white/5">
+                                                    ${(ev.team || []).map(m => {
+                                                        const pData = state.photographers.find(p => p.name === m.name);
+                                                        return `
+                                                            <div class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-indigo-500/10 border border-slate-200 dark:border-indigo-500/20 flex items-center gap-2">
+                                                                <div class="w-1.5 h-1.5 rounded-full bg-indigo-500 shadow-lg shadow-indigo-500/50"></div>
+                                                                <div class="flex flex-col">
+                                                                    <span class="text-[10px] font-black text-slate-800 dark:text-white">${m.name}</span>
+                                                                    <span class="text-[8px] font-bold opacity-50 uppercase tracking-tighter">${pData?.role || 'Staff'}</span>
+                                                                </div>
+                                                            </div>
+                                                        `;
+                                                    }).join('')}
+                                                </div>
+                                            </div>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-10 flex justify-end gap-3 border-t border-indigo-500/10 pt-6">
+                                <button onclick="editClient('${c.id}')" class="px-8 py-3 rounded-2xl bg-indigo-500 text-white text-[10px] font-black uppercase tracking-widest shadow-lg shadow-indigo-500/20 transition">Edit Workspace</button>
+                                <button onclick="deleteDocHandler('clients', '${c.id}')" class="px-8 py-3 rounded-2xl bg-red-500/10 text-red-500 text-[10px] font-black uppercase tracking-widest transition">Delete Project</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // --- STAFF RENDER & EDIT ---
+        function renderStaffList() {
+            const list = document.getElementById('staffList');
+            list.innerHTML = state.photographers.map(p => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-indigo-500/10 mb-2 shadow-sm">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <div class="w-8 h-8 btn-ios rounded-lg flex items-center justify-center font-bold text-xs shrink-0 text-white">${p.name ? p.name[0] : '?'}</div>
+                        <div class="overflow-hidden"><p class="font-bold text-xs truncate text-slate-800 dark:text-white">${p.name}</p><p class="text-[8px] text-indigo-500 font-bold uppercase tracking-wider">${p.role}</p></div>
+                    </div>
+                    <div class="flex items-center gap-1"><button onclick="editStaff('${p.id}')" class="opacity-40 hover:opacity-100 text-indigo-500 p-1 transition"><i data-lucide="edit-2" size="12"></i></button><button onclick="deleteDocHandler('photographers', '${p.id}')" class="opacity-40 hover:opacity-100 text-red-500 p-1 transition"><i data-lucide="x" size="12"></i></button></div>
+                </div>`).join('');
+            lucide.createIcons();
+        }
+
+        window.editStaff = (id) => {
+            const staff = state.photographers.find(p => p.id === id);
+            if (!staff) return;
+            state.editingStaffId = id;
+            const form = document.getElementById('staffForm');
+            form.pName.value = staff.name; form.pRole.value = staff.role;
+            form.pShort.value = staff.shortFee; form.pFull.value = staff.fullFee;
+            document.getElementById('staffModalTitle').innerText = "Update Team Member";
+            toggleModal('staffModal', true);
+        };
+
+        function renderMetaList() {
+            const list = document.getElementById('metaList');
+            list.innerHTML = state.eventMeta.map(m => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-100 dark:bg-white/5 border border-indigo-500/10 mb-2 shadow-sm">
+                    <span class="text-xs font-bold opacity-70">${m.name}</span>
+                    <button onclick="deleteDocHandler('event_meta', '${m.id}')" class="opacity-40 hover:opacity-100 text-red-500 p-1 transition"><i data-lucide="trash-2" size="14"></i></button>
+                </div>`).join('');
+            lucide.createIcons();
+        }
+
+        function renderFinanceTable() {
+            const rows = document.getElementById('financeRows');
+            rows.innerHTML = state.clients.map(c => {
+                const fin = getClientFinancials(c);
+                return `<tr class="border-b border-slate-200 dark:border-white/5 hover:bg-indigo-500/5 transition whitespace-nowrap"><td class="px-6 py-4 font-bold text-slate-800 dark:text-white">${c.name}</td><td class="px-6 py-4 text-indigo-500 font-bold">₹${fin.rev.toLocaleString()}</td><td class="px-6 py-4 text-red-500 font-medium">₹${fin.exp.toLocaleString()}</td><td class="px-6 py-4 text-green-600 font-extrabold">₹${fin.profit.toLocaleString()}</td><td class="px-6 py-4 opacity-70 font-bold">₹${fin.paid.toLocaleString()}</td><td class="px-6 py-4 text-orange-500 font-black">₹${fin.rem.toLocaleString()}</td></tr>`;
+            }).join('');
+        }
+
+        // --- FORM HANDLERS ---
+        window.addEventSlot = (eventData = null) => {
+            const container = document.getElementById('eventsContainer');
+            const eventId = 'ev_' + Math.random().toString(36).substr(2, 5);
+            const div = document.createElement('div');
+            div.id = eventId;
+            div.className = "p-5 rounded-[1.5rem] bg-slate-50 dark:bg-black/20 border border-indigo-500/10 mb-4 animate-pop";
+            div.innerHTML = `
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+                    <select class="ev-type w-full sm:flex-1 p-3 input-ios font-bold text-sm">
+                        <option value="">Select Event</option>
+                        ${state.eventMeta.map(m => `<option value="${m.name}" ${eventData?.type === m.name ? 'selected' : ''}>${m.name}</option>`).join('')}
+                    </select>
+                    <input type="date" class="ev-date w-full sm:w-auto p-3 input-ios text-xs" value="${eventData?.date || ''}">
+                    <input type="text" class="ev-location w-full sm:w-40 p-3 input-ios text-[10px] font-bold" placeholder="Location" value="${eventData?.location || 'Lucknow'}">
+                    <button type="button" onclick="document.getElementById('${eventId}').remove(); calculateModalProfit();" class="text-red-400 p-2 shrink-0"><i data-lucide="trash-2" size="20"></i></button>
+                </div>
+                <div class="space-y-3 team-container" id="team_${eventId}"></div>
+                <button type="button" onclick="addTeamMemberSlot('team_${eventId}')" class="mt-4 text-[10px] font-black uppercase text-indigo-400 bg-indigo-500/10 px-4 py-2 rounded-full tracking-widest">+ Assign Staff</button>
+            `;
+            container.appendChild(div);
+            if (eventData?.team) eventData.team.forEach(m => addTeamMemberSlot(`team_${eventId}`, m));
+            else addTeamMemberSlot(`team_${eventId}`);
+            lucide.createIcons();
+            calculateModalProfit();
+        };
+
+        window.addTeamMemberSlot = (containerId, memberData = null) => {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = "flex items-center gap-2 mt-2";
+            div.innerHTML = `
+                <select class="member-name flex-1 p-2 input-ios text-sm font-bold" onchange="autoFillFee(this)">
+                    <option value="">Select Name</option>
+                    ${state.photographers.map(p => `<option value="${p.name}" ${memberData?.name === p.name ? 'selected' : ''}>${p.name}</option>`).join('')}
+                </select>
+                <select class="member-type w-20 p-2 input-ios text-[10px] font-bold" onchange="autoFillFee(this)">
+                    <option value="short" ${memberData?.chargeType === 'short' ? 'selected' : (memberData ? '' : 'selected')}>Short</option>
+                    <option value="full" ${memberData?.chargeType === 'full' ? 'selected' : ''}>Full</option>
+                </select>
+                <input type="number" oninput="calculateModalProfit()" class="member-fee w-24 p-2 input-ios font-black text-red-400 text-right text-xs" value="${memberData?.fee || 0}">
+                <button type="button" onclick="this.parentElement.remove(); calculateModalProfit();" class="opacity-30 hover:opacity-100 hover:text-red-500 shrink-0"><i data-lucide="x" size="14"></i></button>
+            `;
+            container.appendChild(div);
+            lucide.createIcons();
+            calculateModalProfit();
+        };
+
+        window.calculateModalProfit = () => {
+            const form = document.getElementById('clientForm');
+            if(!form) return;
+            const revenue = Number(form.cFinal.value || 0);
+            const album = Number(form.cAlbum.value || 0);
+            const edit = Number(form.cEdit.value || 0);
+            const misc = Number(form.cMisc.value || 0);
+            let staffTotal = 0;
+            document.querySelectorAll('.member-fee').forEach(input => staffTotal += Number(input.value || 0));
+            const totalExp = staffTotal + album + edit + misc;
+            const profit = revenue - totalExp;
+            document.getElementById('modalRevDisplay').innerText = revenue.toLocaleString();
+            document.getElementById('modalExpDisplay').innerText = totalExp.toLocaleString();
+            document.getElementById('modalProfitDisplay').innerText = profit.toLocaleString();
+            document.getElementById('modalProfitDisplay').className = profit >= 0 ? "text-2xl font-black text-green-500" : "text-2xl font-black text-red-500";
+            document.getElementById('modalProfitHeader').innerText = "₹" + profit.toLocaleString();
+            document.getElementById('modalProfitHeader').className = profit >= 0 ? "text-green-500" : "text-red-500";
+        };
+
+        window.saveClient = async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const eventBlocks = document.querySelectorAll('#eventsContainer > div');
+            const events = Array.from(eventBlocks).map(block => ({
+                type: block.querySelector('.ev-type').value,
+                date: block.querySelector('.ev-date').value,
+                location: block.querySelector('.ev-location').value,
+                team: Array.from(block.querySelectorAll('.team-container > div')).map(row => ({
+                    name: row.querySelector('.member-name').value,
+                    chargeType: row.querySelector('.member-type').value,
+                    fee: Number(row.querySelector('.member-fee').value)
+                }))
+            }));
+            const payload = {
+                name: form.cName.value, contact: form.cContact.value,
+                finalAmount: Number(form.cFinal.value), advance: Number(form.cAdvance.value),
+                albumCost: Number(form.cAlbum.value), editingCost: Number(form.cEdit.value), otherCost: Number(form.cMisc.value),
+                installments: [Number(form.i1.value), Number(form.i2.value), Number(form.i3.value), Number(form.i4.value)],
+                events: events, lastUpdated: new Date().toISOString()
+            };
+            try {
+                if (state.editingClientId) await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'clients', state.editingClientId), payload);
+                else await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'clients'), payload);
+                toggleModal('clientModal', false);
+            } catch (err) { alert("Save Failed"); }
+        };
+
+        window.editClient = (id) => {
+            const c = state.clients.find(x => x.id === id);
+            if (!c) return;
+            state.editingClientId = id;
+            const form = document.getElementById('clientForm');
+            form.cName.value = c.name; form.cContact.value = c.contact || '';
+            form.cFinal.value = c.finalAmount; form.cAdvance.value = c.advance;
+            form.cAlbum.value = c.albumCost || 0; form.cEdit.value = c.editingCost || 0; form.cMisc.value = c.otherCost || 0;
+            form.i1.value = c.installments?.[0] || 0; form.i2.value = c.installments?.[1] || 0; form.i3.value = c.installments?.[2] || 0; form.i4.value = c.installments?.[3] || 0;
+            document.getElementById('eventsContainer').innerHTML = '';
+            (c.events || []).forEach(ev => addEventSlot(ev));
+            toggleModal('clientModal', true);
+        };
+
+        window.saveStaff = async (e) => {
+            e.preventDefault();
+            const data = {
+                name: e.target.pName.value, role: e.target.pRole.value,
+                shortFee: Number(e.target.pShort.value), fullFee: Number(e.target.pFull.value)
+            };
+            try {
+                if (state.editingStaffId) await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'photographers', state.editingStaffId), data);
+                else await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'photographers'), data);
+                e.target.reset(); toggleModal('staffModal', false);
+            } catch(e) { alert("Action Failed"); }
+        };
+
+        window.saveMeta = async (e) => {
+            e.preventDefault();
+            if(!document.getElementById('metaName').value) return;
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'event_meta'), { name: document.getElementById('metaName').value });
+            document.getElementById('metaName').value = '';
+        };
+
+        window.deleteDocHandler = async (col, id) => {
+            if(confirm("Confirm deletion?")) await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', col, id));
+        };
+
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.tab-page').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(tab + 'Tab');
+            if(target) target.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('tab-active'));
+            const activeBtn = document.querySelector(`[data-tab="${tab}"]`);
+            if (activeBtn) activeBtn.classList.add('tab-active');
+        };
+
+        window.toggleModal = (id, show = true) => {
+            const el = document.getElementById(id);
+            if(el) el.style.display = show ? 'flex' : 'none';
+            if (!show) {
+                if(id === 'clientModal') { state.editingClientId = null; document.getElementById('clientForm').reset(); document.getElementById('eventsContainer').innerHTML = ''; }
+                if(id === 'staffModal') { state.editingStaffId = null; document.getElementById('staffForm').reset(); document.getElementById('staffModalTitle').innerText = "Register Node"; }
+            } else if (show && id === 'clientModal' && !state.editingClientId) {
+                if (document.getElementById('eventsContainer').children.length === 0) addEventSlot();
+            }
+            calculateModalProfit();
+        };
+    </script>
+</head>
+<body class="custom-scroll">
+    <div class="liquid-bg">
+        <div class="blob" style="top: -10%; left: -10%; background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(236, 72, 153, 0.3));"></div>
+        <div class="blob" style="bottom: -10%; right: -10%; animation-duration: 30s; animation-delay: -5s; background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(59, 130, 246, 0.3));"></div>
+    </div>
+
+    <!-- AUTH OVERLAY -->
+    <div id="auth-overlay">
+        <div class="glass-panel p-8 sm:p-12 rounded-[2.5rem] w-full max-w-md border border-white/20 shadow-2xl animate-pop mx-4 text-white text-center">
+            <div class="w-16 h-16 btn-ios rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl"><i data-lucide="camera" class="text-white" size="32"></i></div>
+            <h1 class="text-3xl font-black tracking-tighter">LWS STUDIO</h1>
+            <p class="opacity-50 text-[10px] font-bold uppercase tracking-[0.2em] mt-2 mb-10">Authorized Access Only</p>
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-6">
+                <input name="email" type="email" placeholder="Email" required class="w-full p-4 input-ios text-sm font-medium">
+                <input name="password" type="password" placeholder="Password" required class="w-full p-4 input-ios text-sm font-medium">
+                <button type="submit" class="w-full py-4 btn-ios text-white font-black rounded-2xl uppercase tracking-widest text-[11px] shadow-2xl">Sign In</button>
+                <p class="text-center text-[11px] opacity-40 font-bold uppercase tracking-wider mt-4">Node? <button type="button" onclick="showAuthView('register')" class="text-indigo-500">Register</button></p>
+            </form>
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-5 hidden">
+                <input name="email" type="email" placeholder="Studio Email" required class="w-full p-4 input-ios text-sm font-medium">
+                <input name="password" type="password" placeholder="Access Key" required class="w-full p-4 input-ios text-sm font-medium">
+                <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20">
+                    <label class="text-[9px] font-black uppercase text-indigo-500 block mb-1">Verification Code</label>
+                    <input name="secret_code" placeholder="lws..." required class="w-full bg-transparent border-none outline-none font-bold text-lg text-white">
+                </div>
+                <button type="submit" class="w-full py-4 btn-ios text-white font-black rounded-2xl uppercase tracking-widest text-[11px]">Request Account</button>
+                <button type="button" onclick="showAuthView('login')" class="w-full text-center text-[10px] font-bold opacity-40 uppercase mt-4 text-white">Back</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTENT -->
+    <div id="app-content" class="hidden min-h-screen pb-20">
+        <nav class="sticky top-4 z-50 glass-panel mx-4 sm:mx-6 my-4 px-4 sm:px-8 py-4 flex flex-wrap justify-between items-center rounded-[1.5rem] sm:rounded-[2.5rem] border border-white/20 shadow-2xl gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 btn-ios rounded-2xl flex items-center justify-center text-white shadow-lg"><i data-lucide="camera" size="20"></i></div>
+                <div><h1 class="text-lg font-black tracking-tight uppercase leading-none">LWS Studio</h1><p class="text-[8px] font-bold text-indigo-400 uppercase tracking-widest mt-1">Managed Hub</p></div>
+            </div>
+            <div class="flex items-center gap-3 order-3 sm:order-none w-full sm:w-auto">
+                <div class="flex p-1 bg-white/5 rounded-2xl border border-white/10 w-full sm:w-auto overflow-x-auto no-scrollbar">
+                    <button onclick="switchTab('dash')" data-tab="dash" class="nav-btn whitespace-nowrap px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest tab-active">Hub</button>
+                    <button onclick="switchTab('projects')" data-tab="projects" class="nav-btn whitespace-nowrap px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Projects</button>
+                    <button onclick="switchTab('finance')" data-tab="finance" class="nav-btn whitespace-nowrap px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">Ledger</button>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleTheme()" class="w-10 h-10 flex items-center justify-center rounded-2xl bg-white/5 border border-white/10 opacity-60 hover:opacity-100 transition"><i id="theme-icon" data-lucide="sun" size="18"></i></button>
+                <button onclick="toggleModal('metaModal')" class="w-10 h-10 flex items-center justify-center rounded-2xl bg-white/5 border border-white/10 opacity-60 hover:opacity-100 transition"><i data-lucide="settings" size="18"></i></button>
+                <button onclick="handleLogout()" class="w-10 h-10 flex items-center justify-center rounded-2xl bg-red-500/10 border border-red-500/20 text-red-500 hover:bg-red-500 hover:text-white transition"><i data-lucide="log-out" size="18"></i></button>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-10">
+            <section id="dashTab" class="tab-page space-y-10 animate-in fade-in duration-700">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+                    <div><h2 class="text-4xl sm:text-6xl font-black tracking-tighter leading-tight">Studio Hub</h2><p class="opacity-50 font-bold mt-2 sm:text-lg">Lucknow's premium wedding assignments.</p></div>
+                    <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+                        <button onclick="toggleModal('staffModal')" class="bg-indigo-500/10 px-8 py-5 rounded-[1.5rem] border border-indigo-500/20 font-black text-[11px] text-indigo-500 uppercase tracking-[0.2em] w-full sm:w-auto justify-center"><i data-lucide="users" size="16"></i> Team</button>
+                        <button onclick="toggleModal('clientModal')" class="btn-ios text-white px-10 py-5 rounded-[1.5rem] font-black shadow-2xl flex items-center gap-3 uppercase text-[11px] tracking-[0.2em] w-full sm:w-auto justify-center"><i data-lucide="plus-circle" size="18"></i> New Project</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                    <div class="glass-panel p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-white/10"><p class="text-[10px] font-black text-indigo-500 uppercase tracking-[0.2em] mb-2">Billing</p><h3 id="dashRev" class="text-3xl sm:text-4xl font-black truncate">₹0</h3></div>
+                    <div class="glass-panel p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-white/10"><p class="text-[10px] font-black text-red-500 uppercase tracking-[0.2em] mb-2">Costs</p><h3 id="dashExp" class="text-3xl sm:text-4xl font-black truncate">₹0</h3></div>
+                    <div class="glass-panel p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-green-500/20"><p class="text-[10px] font-black text-green-500 uppercase tracking-[0.2em] mb-2">Net Profit</p><h3 id="dashProfit" class="text-3xl sm:text-4xl font-black text-green-500 truncate">₹0</h3></div>
+                    <div class="glass-panel p-6 sm:p-10 rounded-[2rem] sm:rounded-[3rem] border border-white/10"><p class="text-[10px] font-black text-orange-500 uppercase tracking-[0.2em] mb-2">Margin</p><h3 id="dashMargin" class="text-3xl sm:text-4xl font-black truncate">0%</h3></div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                    <div class="lg:col-span-3">
+                        <div class="glass-panel p-6 sm:p-8 rounded-[2.5rem] border border-white/10">
+                            <h3 class="font-black text-xs uppercase tracking-[0.2em] opacity-40 mb-8 flex justify-between text-indigo-500">Team <i data-lucide="shield-check" class="text-green-500"></i></h3>
+                            <div id="staffList" class="space-y-4 max-h-[400px] overflow-y-auto custom-scroll pr-2"></div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-9">
+                        <h3 class="font-black text-xs uppercase tracking-[0.2em] opacity-40 mb-8 ml-3 text-indigo-500">Quick Grid</h3>
+                        <div id="clientGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="projectsTab" class="tab-page hidden animate-in slide-in-from-bottom-6 duration-700">
+                <div class="mb-10"><h2 class="text-5xl font-black tracking-tighter">Detailed Assignments</h2><p class="opacity-50 font-bold mt-2">Micro-manage studio project financials and team nodes.</p></div>
+                <div id="projectDetailedList" class="space-y-6"></div>
+            </section>
+
+            <section id="financeTab" class="tab-page hidden animate-in slide-in-from-bottom-6">
+                <div class="glass-panel rounded-[2rem] sm:rounded-[3.5rem] overflow-hidden border border-white/10 shadow-2xl">
+                    <div class="p-8 sm:p-12 border-b border-white/10 bg-white/5"><h2 class="text-3xl sm:text-4xl font-black tracking-tight">Ledger 2026</h2><p class="opacity-50 font-bold mt-2">Economic audit of studio assignments.</p></div>
+                    <div class="overflow-x-auto custom-scroll">
+                        <table class="w-full text-left min-w-[800px]">
+                            <thead class="bg-indigo-500/5"><tr>
+                                <th class="px-10 py-8 text-[9px] font-black opacity-50 uppercase tracking-widest">Workspace</th>
+                                <th class="px-10 py-8 text-[9px] font-black text-indigo-500 uppercase tracking-widest">Revenue</th>
+                                <th class="px-10 py-8 text-[9px] font-black text-red-400 uppercase tracking-widest">Expenses</th>
+                                <th class="px-10 py-8 text-[9px] font-black text-green-500 uppercase tracking-widest">Profit</th>
+                                <th class="px-10 py-8 text-[9px] font-black opacity-50 uppercase tracking-widest">Rec.</th>
+                                <th class="px-10 py-8 text-[9px] font-black text-orange-500 uppercase tracking-widest">Rem.</th>
+                            </tr></thead>
+                            <tbody id="financeRows" class="text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <!-- PROJECT MODAL -->
+    <div id="clientModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-xl z-[100] hidden items-center justify-center p-2 sm:p-4">
+        <div class="glass-panel w-full max-w-5xl rounded-[2.5rem] sm:rounded-[4rem] shadow-2xl overflow-hidden flex flex-col max-h-[98vh] border border-white/20 animate-pop">
+            <header class="p-6 sm:p-12 border-b border-white/10 flex justify-between items-center bg-white/5">
+                <div><h3 class="text-3xl sm:text-5xl font-black tracking-tighter">Assignment</h3><p class="text-[10px] font-black opacity-50 uppercase tracking-[0.2em] mt-1 sm:mt-2 text-indigo-400">Profit: <span id="modalProfitHeader" class="text-green-500">₹0</span></p></div>
+                <button onclick="toggleModal('clientModal', false)" class="p-3 bg-white/5 hover:bg-white/10 rounded-full transition-all border border-white/10 text-white"><i data-lucide="x" size="24"></i></button>
+            </header>
+            <form id="clientForm" onsubmit="saveClient(event)" class="overflow-y-auto p-6 sm:p-12 custom-scroll space-y-10">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8 text-center">
+                    <div class="bg-indigo-500/5 p-6 rounded-[2rem] border border-indigo-500/10"><p class="text-[9px] font-black uppercase opacity-40">Revenue</p><p class="text-2xl font-black text-indigo-500">₹<span id="modalRevDisplay">0</span></p></div>
+                    <div class="bg-red-500/5 p-6 rounded-[2rem] border border-red-100 text-center"><p class="text-[9px] font-black uppercase opacity-40 text-red-400">Costs</p><p class="text-2xl font-black text-red-500">₹<span id="modalExpDisplay">0</span></p></div>
+                    <div class="bg-green-500/5 p-6 rounded-[2rem] border border-green-100 text-center"><p class="text-[9px] font-black uppercase opacity-40 text-green-500">Profit</p><p id="modalProfitDisplay" class="text-2xl font-black text-green-500">₹0</p></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-12"><input name="cName" required class="w-full p-5 input-ios font-bold text-lg rounded-[1.5rem]" placeholder="Client Name"><input name="cContact" class="w-full p-5 input-ios font-bold text-lg rounded-[1.5rem]" placeholder="Contact"></div>
+                <div class="ios-card p-6 sm:p-10 bg-indigo-600/10 border-indigo-500/30 shadow-xl"><div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-white"><div class="space-y-3"><label class="text-[9px] font-black uppercase text-indigo-300 ml-2">Total Project Billing</label><div class="flex items-center gap-4 bg-black/10 p-4 rounded-[1.8rem] border border-white/5"><span class="text-2xl font-black text-indigo-300">₹</span><input name="cFinal" type="number" oninput="calculateModalProfit()" required class="bg-transparent text-4xl font-black w-full outline-none text-white" placeholder="0"></div></div><div class="space-y-3"><label class="text-[9px] font-black uppercase text-green-400 ml-2">Advance Deposit</label><div class="flex items-center gap-4 bg-black/10 p-4 rounded-[1.8rem] border border-white/5"><span class="text-2xl font-black text-green-400">₹</span><input name="cAdvance" type="number" oninput="calculateModalProfit()" class="bg-transparent text-4xl font-black w-full outline-none text-green-400" placeholder="0"></div></div></div></div>
+                <div class="space-y-8"><div class="flex justify-between items-center px-4"><h4 class="text-2xl font-black tracking-tight opacity-80 text-indigo-500">Events Schedule</h4><button type="button" onclick="addEventSlot()" class="px-6 py-3 bg-indigo-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-indigo-500/20">+ Add Slot</button></div><div id="eventsContainer" class="space-y-6"></div></div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6"><input name="cAlbum" type="number" oninput="calculateModalProfit()" placeholder="Album Cost" class="p-5 input-ios w-full font-bold rounded-2xl"><input name="cEdit" type="number" oninput="calculateModalProfit()" placeholder="Editing Cost" class="p-5 input-ios w-full font-bold rounded-2xl"><input name="cMisc" type="number" oninput="calculateModalProfit()" placeholder="Misc Exp." class="p-5 input-ios w-full font-bold rounded-2xl"></div>
+                <div class="space-y-6"><h4 class="font-black text-xl ml-4 opacity-40 uppercase text-[10px] tracking-widest text-indigo-500">Installments</h4><div class="grid grid-cols-2 md:grid-cols-4 gap-4"><input name="i1" type="number" oninput="calculateModalProfit()" placeholder="1st" class="p-5 input-ios font-bold rounded-2xl text-xs"><input name="i2" type="number" oninput="calculateModalProfit()" placeholder="2nd" class="p-5 input-ios font-bold rounded-2xl text-xs"><input name="i3" type="number" oninput="calculateModalProfit()" placeholder="3rd" class="p-5 input-ios font-bold rounded-2xl text-xs"><input name="i4" type="number" oninput="calculateModalProfit()" placeholder="4th" class="p-5 input-ios font-bold rounded-2xl text-xs"></div></div>
+                <div class="pt-8 flex flex-col sm:flex-row gap-4 sticky bottom-0 bg-slate-900/50 backdrop-blur-md p-4 rounded-3xl border border-white/5"><button type="submit" class="flex-1 py-5 btn-ios text-white font-black rounded-3xl shadow-2xl uppercase tracking-widest text-[11px]">Save Contract</button><button type="button" onclick="toggleModal('clientModal', false)" class="px-10 py-5 bg-white/5 border border-white/10 opacity-60 font-bold rounded-3xl uppercase tracking-widest text-[10px] text-white">Discard</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- STAFF MODAL -->
+    <div id="staffModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-xl z-[101] hidden items-center justify-center p-4">
+        <div class="glass-panel p-8 sm:p-12 rounded-[2.5rem] shadow-2xl w-full max-w-md border border-white/20 animate-pop text-white"><h3 id="staffModalTitle" class="text-3xl font-black mb-8 tracking-tighter">Team Node</h3><form id="staffForm" onsubmit="saveStaff(event)" class="space-y-6"><input name="pName" placeholder="Full Name" required class="w-full p-4 input-ios font-bold rounded-xl"><input name="pRole" placeholder="Skill Tag" required class="w-full p-4 input-ios rounded-xl"><div class="grid grid-cols-2 gap-4"><input name="pShort" type="number" placeholder="Short" required class="w-full p-4 rounded-xl bg-orange-500/10 border border-orange-500/20 font-black text-orange-500 outline-none"><input name="pFull" type="number" placeholder="Full" required class="w-full p-4 rounded-xl bg-green-500/10 border border-green-500/20 font-black text-green-500 outline-none"></div><button id="staffSubmitBtn" type="submit" class="w-full py-5 btn-ios text-white font-black rounded-2xl shadow-lg uppercase tracking-widest text-[11px]">Register Staff</button><button type="button" onclick="toggleModal('staffModal', false)" class="w-full py-4 font-bold opacity-40 text-[10px] uppercase mt-2">Cancel</button></form></div>
+    </div>
+
+    <!-- META MODAL -->
+    <div id="metaModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-xl z-[101] hidden items-center justify-center p-4">
+        <div class="glass-panel p-8 sm:p-12 rounded-[2.5rem] shadow-2xl w-full max-w-md border border-white/20 animate-pop text-white"><h3 class="text-2xl font-black mb-6 tracking-tighter">Event Dictionary</h3><form onsubmit="saveMeta(event)" class="flex gap-2 mb-8"><input id="metaName" placeholder="Event Type" class="flex-1 p-4 input-ios font-bold rounded-xl"><button type="submit" class="w-12 h-12 btn-ios text-white rounded-xl shadow-xl flex items-center justify-center shrink-0"><i data-lucide="plus" size="20"></i></button></form><div id="metaList" class="max-h-64 overflow-y-auto custom-scroll pr-2 space-y-2"></div><button onclick="toggleModal('metaModal', false)" class="w-full py-4 mt-8 font-black opacity-40 border-t border-white/10 uppercase text-[10px] tracking-widest">Exit</button></div>
+    </div>
+
+</body>
+</html>
